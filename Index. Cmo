@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أذكاري</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --done-bg: #d1fae5;
+      --done-text: #065f46;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-dark: #0d9488;
+      --done-bg: #064e3b;
+      --done-text: #a7f3d0;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .theme-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+
+    .tab {
+      flex: 1;
+      white-space: nowrap;
+      border: none;
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .container {
+      padding: 4px 14px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .reset-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--muted);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s, background 0.25s;
+    }
+
+    .card:active {
+      transform: scale(0.98);
+    }
+
+    .card.done {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .zekr-text {
+      font-size: 1.2rem;
+      line-height: 1.9;
+      margin: 0 0 14px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(128, 128, 128, 0.2);
+      padding-top: 10px;
+    }
+
+    .ref {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .card.done .ref {
+      color: var(--done-text);
+      opacity: 0.85;
+    }
+
+    .counter {
+      background: var(--primary);
+      color: #fff;
+      min-width: 52px;
+      text-align: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 1.05rem;
+    }
+
+    .card.done .counter {
+      background: var(--done-text);
+      color: var(--done-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>أذكاري</h1>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">الوضع الليلي</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="selectCategory('morning', this)">أذكار الصباح</button>
+    <button class="tab" onclick="selectCategory('evening', this)">أذكار المساء</button>
+    <button class="tab" onclick="selectCategory('sleep', this)">أذكار النوم</button>
+    <button class="tab" onclick="selectCategory('prayer', this)">بعد الصلاة</button>
+  </div>
+
+  <div class="container">
+    <div class="reset-wrap">
+      <span id="progressText">المتبقي: 0</span>
+      <button class="reset-btn" onclick="resetCategory()">إعادة العداد</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    // بيانات الأذكار (بديل قاعدة البيانات)
+    const azkarData = {
+      morning: [
+        { text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, ref: "رواه مسلم" },
+        { text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.", count: 1, ref: "الترمذي" },
+        { text: "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلَامِ دِيناً، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيّاً.", count: 3, ref: "أبو داود" },
+        { text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, ref: "متفق عليه" }
+      ],
+      evening: [
+        { text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, ref: "رواه مسلم" },
+        { text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.", count: 1, ref: "الترمذي" },
+        { text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3, ref: "رواه مسلم" },
+        { text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, ref: "متفق عليه" }
+      ],
+      sleep: [
+        { text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", count: 1, ref: "البخاري" },
+        { text: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.", count: 3, ref: "أبو داود" },
+        { text: "سُبْحَانَ اللَّهِ.", count: 33, ref: "متفق عليه" },
+        { text: "الْحَمْدُ لِلَّهِ.", count: 33, ref: "متفق عليه" },
+        { text: "اللَّهُ أَكْبَرُ.", count: 34, ref: "متفق عليه" }
+      ],
+      prayer: [
+        { text: "أَسْتَغْفِرُ اللَّهَ.", count: 3, ref: "رواه مسلم" },
+        { text: "اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.", count: 1, ref: "رواه مسلم" },
+        { text: "سُبْحَانَ اللَّهِ.", count: 33, ref: "رواه مسلم" },
+        { text: "الْحَمْدُ لِلَّهِ.", count: 33, ref: "رواه مسلم" },
+        { text: "اللَّهُ أَكْبَرُ.", count: 33, ref: "رواه مسلم" }
+      ]
+    };
+
+    let currentCategory = "morning";
+    let counts = {};
+
+    // تهيئة الوضع الليلي من التخزين المحلي
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark");
+      document.getElementById("themeBtn").textContent = "الوضع النهاري";
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+      document.getElementById("themeBtn").textContent = isDark ? "الوضع النهاري" : "الوضع الليلي";
+    }
+
+    function initCounts(cat) {
+      if (!counts[cat]) {
+        counts[cat] = azkarData[cat].map(item => item.count);
+      }
+    }
+
+    function selectCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    }
+
+    function decrement(index) {
+      if (counts[currentCategory][index] > 0) {
+        counts[currentCategory][index]--;
+        if (navigator.vibrate) navigator.vibrate(25);
+        render();
+      }
+    }
+
+    function resetCategory() {
+      counts[currentCategory] = azkarData[currentCategory].map(item => item.count);
+      render();
+    }
+
+    function render() {
+      initCounts(currentCategory);
+      const list = document.getElementById("list");
+      const items = azkarData[currentCategory];
+      const currentCounts = counts[currentCategory];
+      let remaining = 0;
+
+      list.innerHTML = items.map((item, idx) => {
+        const left = currentCounts[idx];
+        const done = left === 0;
+        if (!done) remaining++;
+
+        return `
+          <div class="card ${done ? 'done' : ''}" onclick="decrement(${idx})">
+            <p class="zekr-text">${item.text}</p>
+            <div class="card-footer">
+              <span class="ref">${item.ref}</span>
+              <span class="counter">${done ? '✓' : left}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("progressText").textContent =
+        remaining === 0 ? "اكتملت الأذكار! تقبّل الله" : `المتبقي من الأذكار: ${remaining}`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
+    
